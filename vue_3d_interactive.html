@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vue 3D interactive - Villa</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+    #c { width: 100%; height: 100%; display: block; }
+    .hud{
+      position: fixed; left: 12px; top: 12px; color: #eee;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-size: 13px; line-height: 1.35;
+      background: rgba(0,0,0,.45); padding: 10px 12px; border-radius: 10px;
+      max-width: 360px;
+    }
+    .hud b{ font-weight: 650; }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <b>Vue 3D interactive</b><br/>
+    - Clic gauche: rotation<br/>
+    - Molette: zoom<br/>
+    - Clic droit: déplacement<br/>
+    <span style="opacity:.8">Fichier: <code>villa_seggari_mass_model.glb</code></span>
+  </div>
+  <canvas id="c"></canvas>
+
+  <script type="module">
+    import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+    import { OrbitControls } from "https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js";
+    import { GLTFLoader } from "https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+
+    const canvas = document.getElementById("c");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111111);
+
+    const camera = new THREE.PerspectiveCamera(45, 2, 0.1, 500);
+    camera.position.set(18, -28, 14);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(5.5, 10, 2.5);
+    controls.update();
+
+    // Lights
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x222222, 1.1));
+    const dir = new THREE.DirectionalLight(0xffffff, 1.0);
+    dir.position.set(15, -10, 25);
+    scene.add(dir);
+
+    // Ground helper (subtle)
+    const grid = new THREE.GridHelper(60, 60, 0x333333, 0x222222);
+    grid.position.set(5.5, 10, 0);
+    scene.add(grid);
+
+    // Load model
+    const loader = new GLTFLoader();
+    loader.load("./villa_seggari_mass_model.glb", (gltf) => {
+      scene.add(gltf.scene);
+    });
+
+    function resizeRendererToDisplaySize() {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const needResize = canvas.width !== width || canvas.height !== height;
+      if (needResize) {
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+      }
+      return needResize;
+    }
+
+    function render() {
+      resizeRendererToDisplaySize();
+      renderer.render(scene, camera);
+      requestAnimationFrame(render);
+    }
+    render();
+  </script>
+</body>
+</html>
